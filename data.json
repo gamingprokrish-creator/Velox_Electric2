@@ -1,0 +1,17 @@
+{
+  "registrations": [
+    {
+      "id": "VLX-1715584800000",
+      "name": "John Doe",
+      "email": "john@example.com",
+      "phone": null,
+      "preferredDate": null,
+      "vehicleModel": "Velox One",
+      "registeredAt": "2024-05-13T10:00:00.000Z"
+    }
+  ],
+  "2026-05-13T06:03:24.441Z": {
+    "name": "aega",
+    "email": "DGSDGS"
+  }
+}

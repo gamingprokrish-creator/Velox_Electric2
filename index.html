@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Velox Electric — Drive the Future</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@400,600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #0A0A0B;
+      --accent: #00FF95;
+      --text: #FFFFFF;
+    }
+    body { margin: 0; background: var(--bg); font-family: 'Satoshi', sans-serif; color: var(--text); overflow-x: hidden; }
+    
+    /* VIDEO LAYER - Stays at the very bottom */
+    #video-container { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; z-index: -1; }
+    canvas { display: block; width: 100vw; height: 100vh; object-fit: cover; }
+
+    /* SPACE FOR VIDEO SCRUBBING */
+    .scroll-height { height: 400vh; }
+
+    /* HERO TEXT LAYER */
+    .hero-content {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      text-align: center; width: 100%; pointer-events: none; z-index: 5;
+    }
+    h1 { font-family: 'Clash Display'; font-size: 5rem; text-transform: uppercase; margin: 0; opacity: 0; }
+    
+    /* FEATURES SECTION - Glassmorphism UI */
+    .features-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px; max-width: 1200px; margin: 0 auto; padding: 100px 40px;
+      position: relative; z-index: 10; /* Sits above video */
+    }
+    .card {
+      position: relative; background: rgba(26, 26, 28, 0.7); backdrop-filter: blur(15px);
+      border-radius: 40px; padding: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);
+      transition: transform 0.3s ease;
+    }
+    .card:hover { transform: translateY(-10px); }
+    .card-content { padding: 40px; height: 260px; display: flex; flex-direction: column; justify-content: flex-end; }
+    .card-glow { position: absolute; width: 100%; height: 100%; top: 0; left: 0; opacity: 0.3; filter: blur(50px); z-index: -1; }
+    .card h3 { font-family: 'Clash Display'; font-size: 1.8rem; margin: 0 0 10px 0; }
+    .card p { color: #aaa; margin: 0; line-height: 1.5; }
+
+    /* FORM SECTION */
+    .form-section { position: relative; background: var(--bg); padding: 120px 20px; z-index: 10; }
+    .form-container { max-width: 500px; margin: 0 auto; background: #1A1A1C; padding: 50px; border-radius: 30px; border: 1px solid #333; }
+    input { width: 100%; padding: 15px; margin-bottom: 20px; background: rgba(255,255,255,0.05); border: 1px solid #444; color: white; border-radius: 12px; box-sizing: border-box; }
+    button { width: 100%; padding: 18px; background: var(--accent); border: none; font-weight: 700; cursor: pointer; border-radius: 12px; font-size: 1rem; }
+    #status-msg { margin-top: 20px; text-align: center; font-weight: 500; }
+  </style>
+</head>
+<body>
+
+  <div id="video-container">
+    <canvas id="video-canvas"></canvas>
+  </div>
+
+  <div class="hero-content">
+    <h1 id="hero-text">Experience Motion</h1>
+  </div>
+
+  <div class="scroll-height"></div>
+
+  <section class="features-grid">
+    <div class="card">
+      <div class="card-glow" style="background: linear-gradient(137deg, #FF3D77 0%, #FFB1CE 100%)"></div>
+      <div class="card-content">
+        <h3>Hardware</h3>
+        <p>Precision engineered for the modern drive. Durable and silent.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-glow" style="background: linear-gradient(137deg, #7DD3FC 0%, #06B6D4 100%)"></div>
+      <div class="card-content">
+        <h3>Studio</h3>
+        <p>Refined pixels and high-end aesthetics for every single canvas.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-glow" style="background: linear-gradient(137deg, #E0AEFF 0%, #F72585 100%)"></div>
+      <div class="card-content">
+        <h3>Motion</h3>
+        <p>Seamlessly bridging the gap between design and interactive code.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="form-section">
+    <div class="form-container">
+      <h2 style="font-family: 'Clash Display'; margin-bottom: 30px;">Reserve a Test Drive</h2>
+      <input type="text" id="f-name" placeholder="Full Name">
+      <input type="email" id="f-email" placeholder="Email Address">
+      <button id="submit-btn">Reserve Now</button>
+      <p id="status-msg"></p>
+    </div>
+  </section>
+
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    const canvas = document.getElementById("video-canvas");
+    const context = canvas.getContext("2d");
+    const video = document.createElement("video");
+    video.src = "/public/a-young-man-wearing-jeans-and-a-casual-outfit-walk.mp4"; 
+    video.load();
+
+    canvas.width = 1920; canvas.height = 1080;
+    function render() { context.drawImage(video, 0, 0, canvas.width, canvas.height); }
+
+    video.addEventListener("loadedmetadata", () => {
+      render();
+      // Video Scrubbing Logic
+      gsap.to(video, {
+        currentTime: video.duration,
+        scrollTrigger: { 
+          trigger: ".scroll-height", 
+          start: "top top", 
+          end: "bottom bottom", 
+          scrub: 1, 
+          onUpdate: render 
+        }
+      });
+    });
+
+    // TEXT ANIMATION: Fades IN then Fades OUT
+    let textTimeline = gsap.timeline({
+      scrollTrigger: {
+        trigger: ".scroll-height",
+        start: "top top",
+        end: "center top",
+        scrub: true
+      }
+    });
+
+    textTimeline
+      .to("#hero-text", { opacity: 1, y: -20, duration: 1 })
+      .to("#hero-text", { opacity: 0, y: -60, duration: 1 }, "+=0.5");
+
+    // FORM SUBMISSION (Linked to server.js)
+    document.getElementById('submit-btn').addEventListener('click', async () => {
+      const name = document.getElementById('f-name').value;
+      const email = document.getElementById('f-email').value;
+      const status = document.getElementById('status-msg');
+
+      if (!name || !email) {
+          status.innerText = "Please enter name and email.";
+          status.style.color = "orange";
+          return;
+      }
+
+      try {
+        const res = await fetch('/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email })
+        });
+        const data = await res.json();
+        status.innerText = data.message;
+        status.style.color = "#00FF95";
+      } catch (err) {
+        status.innerText = "Connection error. Is your server running?";
+        status.style.color = "red";
+      }
+    });
+  </script>
+</body>
+</html>
